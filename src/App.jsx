@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -36,18 +36,12 @@ import LivePlay from './pages/LivePlay';
 import CreateAssignment from './pages/CreateAssignment';
 import Profile from './pages/Profile';
 import Creator from './pages/Creator';
-import AdminDataPrivacy from './pages/AdminDataPrivacy';
-import AdminVerify from './pages/AdminVerify';
 import Verify from './pages/Verify';
 import TeacherDashboard from './pages/TeacherDashboard';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
-import Admin from './pages/Admin';
-import AdminBanland from './pages/AdminBanland';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
-import AdminBlog from './pages/AdminBlog';
-import AdminModeration from './pages/AdminModeration';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
@@ -63,6 +57,26 @@ import BannedScreen from '@/components/BannedScreen';
 import BlogSite from '@/components/BlogSite';
 import { isBlogHost } from '@/lib/blogHost';
 import PlannedDowntimeBanner from '@/components/PlannedDowntimeBanner';
+
+const AdminDataPrivacy = lazy(() => import('./pages/AdminDataPrivacy'));
+const AdminVerify = lazy(() => import('./pages/AdminVerify'));
+const Admin = lazy(() => import('./pages/Admin'));
+const AdminBanland = lazy(() => import('./pages/AdminBanland'));
+const AdminBlog = lazy(() => import('./pages/AdminBlog'));
+const AdminModeration = lazy(() => import('./pages/AdminModeration'));
+
+const adminPageFallback = (
+  <div
+    className="flex min-h-[50vh] items-center justify-center"
+    role="status"
+    aria-label="Loading admin page"
+  >
+    <div
+      className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"
+      aria-hidden="true"
+    />
+  </div>
+);
 
 const MAINTENANCE_BYPASS = new Set([
   '/maintenance', '/admin', '/admin/verify', '/admin/data-privacy',
@@ -176,12 +190,12 @@ const AuthenticatedApp = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/standing" element={<AccountStanding />} />
           <Route path="/verify" element={<Verify />} />
-          <Route path="/admin/data-privacy" element={<AdminDataPrivacy />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/banland" element={<AdminBanland />} />
-          <Route path="/admin/blog" element={<AdminBlog />} />
-          <Route path="/admin/moderation" element={<AdminModeration />} />
-          <Route path="/admin/verify" element={<AdminVerify />} />
+          <Route path="/admin/data-privacy" element={<Suspense fallback={adminPageFallback}><AdminDataPrivacy /></Suspense>} />
+          <Route path="/admin" element={<Suspense fallback={adminPageFallback}><Admin /></Suspense>} />
+          <Route path="/admin/banland" element={<Suspense fallback={adminPageFallback}><AdminBanland /></Suspense>} />
+          <Route path="/admin/blog" element={<Suspense fallback={adminPageFallback}><AdminBlog /></Suspense>} />
+          <Route path="/admin/moderation" element={<Suspense fallback={adminPageFallback}><AdminModeration /></Suspense>} />
+          <Route path="/admin/verify" element={<Suspense fallback={adminPageFallback}><AdminVerify /></Suspense>} />
           <Route path="/teacher" element={<TeacherDashboard />} />
           </Route>
       </Route>
